@@ -45,12 +45,17 @@ header{position:sticky;top:0;z-index:20;background:#fff}
 .track{position:relative;height:16px;background:var(--road)}
 .track::before{content:"";position:absolute;inset:7px 0 auto;height:2px;background:repeating-linear-gradient(90deg,#fff 0 18px,transparent 18px 36px);opacity:.75}
 .track svg{position:absolute;left:0;bottom:3px;width:46px;height:20px;color:var(--red);will-change:transform}
-@media(max-width:860px){.nav ul{display:none}.nav{justify-content:space-between}}
+.ham{display:none;width:48px;height:48px;margin-right:-10px;border:0;background:none;padding:12px;border-radius:12px}
+.ham i{display:block;height:3px;border-radius:2px;background:var(--ink);transition:transform .2s,opacity .2s}.ham i+i{margin-top:6px}
+.ham[aria-expanded=true] i:nth-child(1){transform:translateY(9px) rotate(45deg)}.ham[aria-expanded=true] i:nth-child(2){opacity:0}.ham[aria-expanded=true] i:nth-child(3){transform:translateY(-9px) rotate(-45deg)}
+@media(max-width:1080px){.ham{display:block}.nav{gap:8px}.nav b{margin-right:auto}
+.nav ul{display:none;position:absolute;left:0;right:0;top:100%;grid-template-columns:1fr 1fr;gap:0 20px;background:#fff;padding:10px max(5vw,16px) 20px;max-height:calc(100vh - 76px);overflow-y:auto;box-shadow:0 4px 20px rgba(0,0,0,.32)}
+.nav ul.open{display:grid}.nav li{border-bottom:1px solid var(--line)}.nav li a{padding:14px 4px;font-size:16.5px;color:var(--ink)}}
 </style>
 <header>
 <nav class="nav" aria-label="주요 메뉴"><b><a href="#top">모빌리티 AX</a></b>
-<ul><li><a href="#with">운영기관</a></li><li><a href="#what">커리큘럼</a></li><li><a href="#demo">관제 체험</a></li><li><a href="#why">산업 전망</a></li><li><a href="#weeks">교육일정</a></li><li><a href="#project">프로젝트</a></li><li><a href="#people">강사진</a></li><li><a href="#career">취업 분야</a></li><li><a href="#fit">지원자격</a></li><li><a href="#place">교육장</a></li><li><a href="#faq">FAQ</a></li></ul>
-<a class="btn" href="https://www.keduit.com/general/register.php?c_branch=&amp;c_empkind=&amp;c_idx=" target="_blank" rel="noopener">상담 신청</a></nav>
+<ul id="menu"><li><a href="#with">운영기관</a></li><li><a href="#what">커리큘럼</a></li><li><a href="#demo">관제 체험</a></li><li><a href="#why">산업 전망</a></li><li><a href="#weeks">교육일정</a></li><li><a href="#project">프로젝트</a></li><li><a href="#people">강사진</a></li><li><a href="#career">취업 분야</a></li><li><a href="#fit">지원자격</a></li><li><a href="#place">교육장</a></li><li><a href="#faq">FAQ</a></li></ul>
+<a class="btn" href="https://www.keduit.com/general/register.php?c_branch=&amp;c_empkind=&amp;c_idx=" target="_blank" rel="noopener">상담 신청</a><button class="ham" id="ham" aria-label="메뉴 열기" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button></nav>
 <div class="track" aria-hidden="true"><svg id="navcar"><use href="#car"/></svg></div>
 </header>
 <main id="top">
@@ -617,6 +622,10 @@ const pick=(box,b)=>[...box.children].forEach(x=>press(x,x===b));
 const nc=$('#navcar'),links=$$('.nav li a');let q=0;
 const roll=()=>{q=0;const h=document.documentElement,p=h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight);nc.style.transform=`translateX(${p*(h.clientWidth-50)}px)`;let on;links.forEach(a=>{const s=$(a.hash);if(s&&s.getBoundingClientRect().top<200)on=a});links.forEach(a=>a.classList.toggle('on',a===on))};
 addEventListener('scroll',()=>q||(q=requestAnimationFrame(roll)),{passive:true});roll();
+/* 모바일 메뉴 */
+const ham=$('#ham'),menu=$('#menu'),tog=o=>{menu.classList.toggle('open',o);ham.setAttribute('aria-expanded',o);ham.setAttribute('aria-label',o?'메뉴 닫기':'메뉴 열기')};
+ham.onclick=()=>tog(!menu.classList.contains('open'));menu.onclick=e=>e.target.closest('a')&&tog(false);
+addEventListener('keydown',e=>{if(e.key=='Escape'&&menu.classList.contains('open')){tog(false);ham.focus()}});document.addEventListener('click',e=>e.target.closest('header')||tog(false));
 /* 첫 화면 */
 let c1,c2;const mk=(id,o)=>{try{return City&&new City($(id),o)}catch(e){return null}};
 const MT={video:'CCTV 원본 영상입니다. 지금까지는 관제원이 화면을 직접 보며 상황을 확인했습니다.',detect:'AI가 차량과 보행자를 인식하고 이동 경로를 추적합니다. 1차 프로젝트에서 개발합니다.',twin:'검지 결과를 3D 도로에 실시간으로 반영합니다. 3차 프로젝트에서 관제 대시보드로 구현합니다.',av:'자율주행차가 주변 차량과 보행자를 인식하는 장면입니다. 차량 정보를 수신해 관제하는 기술을 배웁니다.'};
